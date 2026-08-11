@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>부산여행 경비 계산기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: "Malgun Gothic", Arial, sans-serif;
+      background: linear-gradient(135deg, #dff6ff, #fff4d8);
+      color: #183153;
+    }
+    .calculator {
+      width: min(100%, 480px);
+      padding: 28px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 16px 45px rgba(24, 49, 83, 0.16);
+    }
+    h1 { margin: 0 0 8px; text-align: center; font-size: 27px; }
+    .description { margin: 0 0 24px; text-align: center; color: #60758f; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 7px; font-weight: 700; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #c9d8e6;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: #1788d4; box-shadow: 0 0 0 3px #1788d422; }
+    button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #087cc1;
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #066aa6; }
+    .result {
+      display: none;
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #eef9ff;
+      text-align: center;
+    }
+    .result.show { display: block; }
+    .result p { margin: 7px 0; }
+    .amount { color: #087cc1; font-size: 22px; font-weight: 800; }
+    .error { min-height: 22px; margin: 10px 0 0; color: #c0392b; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <h1>🌊 부산여행 경비 계산기</h1>
+    <p class="description">여행 비용을 입력하고 간편하게 나눠 보세요.</p>
+
+    <form id="expenseForm">
+      <div class="field">
+        <label for="train">🚄 기차비</label>
+        <input id="train" type="number" min="0" step="100" placeholder="예: 200000">
+      </div>
+      <div class="field">
+        <label for="food">🍜 식비</label>
+        <input id="food" type="number" min="0" step="100" placeholder="예: 100000">
+      </div>
+      <div class="field">
+        <label for="transport">🚇 교통비</label>
+        <input id="transport" type="number" min="0" step="100" placeholder="예: 40000">
+      </div>
+      <div class="field">
+        <label for="cafe">☕ 카페·간식비</label>
+        <input id="cafe" type="number" min="0" step="100" placeholder="예: 40000">
+      </div>
+      <div class="field">
+        <label for="etc">🛍️ 기타 비용</label>
+        <input id="etc" type="number" min="0" step="100" placeholder="예: 20000">
+      </div>
+      <div class="field">
+        <label for="people">👥 여행 인원</label>
+        <input id="people" type="number" min="1" step="1" value="1" required>
+      </div>
+
+      <button type="submit">경비 계산하기</button>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+
+    <section id="result" class="result" aria-live="polite">
+      <p>총 여행경비</p>
+      <p id="total" class="amount">0원</p>
+      <p>1인당 경비</p>
+      <p id="perPerson" class="amount">0원</p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('expenseForm');
+    const costIds = ['train', 'food', 'transport', 'cafe', 'etc'];
+    const won = new Intl.NumberFormat('ko-KR');
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const costs = costIds.map(id => Number(document.getElementById(id).value) || 0);
+      const people = Number(document.getElementById('people').value);
+      const error = document.getElementById('error');
+      const result = document.getElementById('result');
+
+      if (!Number.isInteger(people) || people < 1) {
+        error.textContent = '여행 인원은 1명 이상 입력해 주세요.';
+        result.classList.remove('show');
+        return;
+      }
+
+      if (costs.some(cost => cost < 0)) {
+        error.textContent = '비용은 0원 이상 입력해 주세요.';
+        result.classList.remove('show');
+        return;
+      }
+
+      const total = costs.reduce((sum, cost) => sum + cost, 0);
+      const perPerson = Math.round(total / people);
+
+      error.textContent = '';
+      document.getElementById('total').textContent = won.format(total) + '원';
+      document.getElementById('perPerson').textContent = won.format(perPerson) + '원';
+      result.classList.add('show');
+    });
+  </script>
+</body>
+</html>
